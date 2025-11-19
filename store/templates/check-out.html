@@ -1,0 +1,120 @@
+{% extends 'shoping-cart.html' %}
+{% load static %}
+{% block content %}
+
+<body class="animsition">
+
+	<div class="bg0 p-t-75 p-b-85">
+		<div class="container">
+			<div class="row">
+				
+				<!-- Billing details -->
+				<div class="col-lg-7 col-xl-7 m-b-50">
+					<div class="bor10 p-lr-40 p-t-30 p-b-40">
+						<h4 class="mtext-109 cl2 p-b-30">Billing Details</h4>
+						<form id="checkout-form" method="POST" action="{% url 'checkout' %}">
+							{% csrf_token %}
+							<div class="row">
+								<div class="col-sm-6 p-b-20">
+									<input class="stext-111 cl8 plh3 size-111 p-lr-15" type="text" name="first_name" placeholder="First Name" required>
+								</div>
+								<div class="col-sm-6 p-b-20">
+									<input class="stext-111 cl8 plh3 size-111 p-lr-15" type="text" name="last_name" placeholder="Last Name" required>
+								</div>
+								<div class="col-sm-12 p-b-20">
+									<input class="stext-111 cl8 plh3 size-111 p-lr-15" type="text" name="phone" placeholder="Phone" required>
+								</div>
+								<div class="col-sm-12 p-b-20">
+									<input class="stext-111 cl8 plh3 size-111 p-lr-15" type="text" name="address" placeholder="Address" required>
+								</div>
+								<div class="col-sm-6 p-b-20">
+									<input class="stext-111 cl8 plh3 size-111 p-lr-15" type="text" name="city" placeholder="City" required>
+								</div>
+								<div class="col-sm-6 p-b-20">
+									<input class="stext-111 cl8 plh3 size-111 p-lr-15" type="text" name="state" placeholder="State" required>
+								</div>
+								<div class="col-sm-6 p-b-20">
+									<input class="stext-111 cl8 plh3 size-111 p-lr-15" type="text" name="zip" placeholder="Zip Code" required>
+								</div>
+								<div class="col-sm-6 p-b-20">
+									<input class="stext-111 cl8 plh3 size-111 p-lr-15" type="text" name="country" placeholder="Country" required>
+								</div>
+							</div>
+					</div>
+				</div>
+
+				<!-- Order Summary -->
+				<div class="col-lg-5 col-xl-5 m-b-50">
+					<div class="bor10 p-lr-40 p-t-30 p-b-40">
+						<h4 class="mtext-109 cl2 p-b-30">Your Order</h4>
+
+						{% if disc_total %}
+						<div class="flex-w flex-t p-b-13">
+							<div class="size-208"><span class="stext-110 cl2">Final Total:</span></div>
+							<div class="size-209"><span class="mtext-110 cl2">₹ {{ disc_total }}</span></div>
+						</div>
+						{% endif %}
+
+						<!-- Payment Options -->
+						<div class="p-t-15">
+							<label class="stext-111 cl2"><input type="radio" name="payment" value="cod" checked> Cash on Delivery</label><br>
+							<label class="stext-111 cl2"><input type="radio" name="payment" value="card"> Credit/Debit Card/UPI</label><br>
+						</div>
+
+						<!-- Place Order -->					
+						<div class="p-t-27">
+							<button type="submit" class="flex-c-m stext-101 cl0 size-116 bg3 bor14 hov-btn3 p-lr-15 trans-04 pointer">
+								Place Order
+							</button>
+						</div>
+						</form>
+					</div>
+				</div>
+
+			</div>
+		</div>
+	</div>
+
+	<!-- Razorpay Script -->
+	{% if razorpay_order_id %}
+	<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+	<script>
+		document.getElementById("checkout-form").addEventListener("submit", function(e){
+			let paymentMethod = document.querySelector('input[name="payment"]:checked').value;
+			if(paymentMethod === "card"){
+				e.preventDefault(); // Stop normal form submit
+				var options = {
+					"key": "{{ razorpay_key }}",
+					"amount": "{{ amount|floatformat:2 }}" * 100,
+					"currency": "{{ currency }}",
+					"name": "My Shop",
+					"description": "Order Payment",
+					"order_id": "{{ razorpay_order_id }}",
+					"handler": function (response){
+						// Send payment info to Django
+						fetch("{% url 'ordersuccess' %}", {
+							method: "POST",
+							headers: {
+								"Content-Type": "application/x-www-form-urlencoded",
+								"X-CSRFToken": "{{ csrf_token }}"
+							},
+							body: new URLSearchParams({
+								"razorpay_order_id": response.razorpay_order_id,
+								"razorpay_payment_id": response.razorpay_payment_id,
+								"razorpay_signature": response.razorpay_signature,
+								"amount": "{{ amount }}"
+							})
+						}).then(res => window.location.href = "{% url 'ordersuccess' %}");
+					},
+					"theme": {
+						"color": "#3399cc"
+					}
+				};
+				var rzp1 = new Razorpay(options);
+				rzp1.open();
+			}
+		});
+	</script>
+	{% endif %}
+
+{% endblock %}

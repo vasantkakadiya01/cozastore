@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Create Account</title>
+  <style>
+    :root{
+      --bg: #0f1226;
+      --bg2: #1b1f3a;
+      --text: #eef1ff;
+      --muted: #b8c0ff;
+      --accent: #6c8cff;
+      --accent-2: #9b7bff;
+      --shadow: 0 20px 50px rgba(0,0,0,.45);
+      --radius: 20px;
+    }
+
+    *{box-sizing:border-box;}
+    body{
+      margin:0;
+      font-family: system-ui, sans-serif;
+      color:var(--text);
+      background: linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      min-height:100vh;
+      padding:20px;
+    }
+
+    .card{
+      width:min(96vw,420px);
+      background: rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.15);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:30px 26px;
+    }
+
+    .title{font-size:1.6rem;margin:0 0 10px;}
+    .subtitle{color:var(--muted);margin:0 0 20px;font-size:.95rem;}
+
+    form{display:grid;gap:18px;}
+    .field{display:flex;flex-direction:column;}
+
+    label{margin-bottom:6px;color:var(--muted);font-size:.95rem;}
+    input{
+      padding:14px 16px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.2);
+      background:rgba(8,10,30,.55);
+      color:var(--text);
+      font-size:1rem;
+      outline:none;
+    }
+    input:focus{
+      border-color:rgba(129,150,255,.8);
+      box-shadow:0 0 0 4px rgba(108,140,255,.25);
+      background:rgba(20,24,55,.75);
+    }
+
+    .btn{
+      border:none;
+      cursor:pointer;
+      padding:14px 18px;
+      border-radius:14px;
+      background:linear-gradient(135deg, var(--accent), var(--accent-2));
+      color:white;
+      font-weight:600;
+      font-size:1rem;
+      box-shadow:0 8px 20px rgba(108,140,255,.35);
+      transition:transform .06s ease, filter .2s ease;
+    }
+    .btn:hover{transform:translateY(-1px);filter:brightness(1.05);}
+
+    .alt{text-align:center;color:var(--muted);font-size:.95rem;margin-top:10px;}
+    .alt a{color:#cbd3ff;text-decoration:none;}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1 class="title">Create your account</h1>
+    <p class="subtitle">Sign up with name, email, and password.</p>
+    {% for message in messages %}
+      {{message}}
+    {% endfor %}
+    <form method="POST">
+      {% csrf_token %}
+      <div class="field">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" required />
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required />
+      </div>
+
+      <button class="btn" type="submit">Login</button>
+      <p class="alt">Don't Remember Password...? <a href="{% url 'forgot' %}">Forgot</a></p>
+      <p class="alt">Don't Have an Account..? <a href="{% url 'register' %}">Register</a></p>
+      <p class="alt">Watch Without Login... <a href="{% url 'home' %}">Go To Home</a></p>
+    </form>
+  </main>
+</body>
+</html>
